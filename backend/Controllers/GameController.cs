@@ -1,51 +1,26 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
+using TypingGame.Api.Services;
 
-namespace TypingGameAPI.Controllers
+namespace TypingGame.Api.Controllers;
+
+[ApiController]
+[Route("api/game")]
+public sealed class GameController(WordService words) : ControllerBase
 {
-    [ApiController]
-    [Route("api/[controller]")]
-    public class GameController : ControllerBase
-    {
-        private static readonly List<string> Words = new List<string>
-        {
-            "apple", "banana", "cherry", "date", "elderberry", "fig", "grape", "honeydew"
-        };
-        
-        private static readonly Random Random = new Random();
+    /// <summary>Returns a random word. Pass the last word as <paramref name="previous"/> to avoid a repeat.</summary>
+    [HttpGet("getword")]
+    public ActionResult<WordResponse> GetWord([FromQuery, StringLength(50)] string? previous) =>
+        new WordResponse(words.GetRandomWord(previous));
 
-
-        private static string LastWord = "";
-
-        [HttpGet("getword")]
-        public IActionResult GetWord()
-        {
-            string word;
-            do
-            {
-                word = Words[Random.Next(Words.Count)];
-            } while (word == LastWord);
-
-            LastWord = word;
-            return Ok(new { word = word });
-        }
-
-        [HttpPost("checkword")]
-        public IActionResult CheckWord([FromBody] UserWordModel userWordModel)
-        {
-            if (userWordModel == null || string.IsNullOrEmpty(userWordModel.TypedWord))
-            {
-                return BadRequest(new { Message = "Invalid word." });
-            }
-
-            bool isCorrect = Words.Contains(userWordModel.TypedWord.ToLower());
-            return Ok(new { isCorrect = isCorrect });
-        }
-    }
-
-    public class UserWordModel
-    {
-        public string? TypedWord { get; set; }
-    }
+    /// <summary>Checks whether the typed word is in the word list.</summary>
+    [HttpPost("checkword")]
+    public ActionResult<CheckWordResponse> CheckWord(CheckWordRequest request) =>
+        new CheckWordResponse(words.Contains(request.TypedWord));
 }
+
+public sealed record WordResponse(string Word);
+
+public sealed record CheckWordRequest([Required, StringLength(50)] string TypedWord);
+
+public sealed record CheckWordResponse(bool IsCorrect);
