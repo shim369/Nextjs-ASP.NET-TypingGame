@@ -1,1 +1,12 @@
 .DS_Store
+
+# secrets: only the *.example templates are committed
+.env
+.env.*
+!.env.example
+
+# tooling
+.vs/
+.vscode/
+.idea/
+TestResults/
