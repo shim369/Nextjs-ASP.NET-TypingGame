@@ -4,6 +4,14 @@ updates:
     directory: /frontend
     schedule: { interval: monthly }
     groups: { npm: { patterns: ["*"] } }
+    ignore:
+      # typescript-eslint (via eslint-config-next) does not support TypeScript 7 yet:
+      # https://github.com/typescript-eslint/typescript-eslint/issues/10940
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # Keep in step with the Node.js version used in CI.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: nuget
     directories: [/backend, /backend.Tests]
     schedule: { interval: monthly }
